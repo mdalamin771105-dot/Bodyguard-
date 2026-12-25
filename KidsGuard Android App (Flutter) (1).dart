@@ -627,7 +627,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   /// ট্যাব ১: ড্যাশবোর্ড
   Widget _buildDashboardTab() {
     int blockedCount = _appsList.where((a) => a.isBlocked).length;
-    double usagePercent = (_usedHours / _screenTimeLimit).clamp(0.0, 1.0);
+    double usagePercent = (_usedHours / _screenTimeLimit).clamp(0.0, 1.0).toDouble();
 
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -734,7 +734,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
               '$blockedCount টি',
               'মোট ${_appsList.length}টি অ্যাপ',
               Icons.block,
-              Colors.rose.shade600,
+              Colors.pink.shade600,
             ),
           ],
         ),
