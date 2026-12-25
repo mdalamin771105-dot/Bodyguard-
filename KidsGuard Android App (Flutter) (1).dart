@@ -627,7 +627,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   /// ট্যাব ১: ড্যাশবোর্ড
   Widget _buildDashboardTab() {
     int blockedCount = _appsList.where((a) => a.isBlocked).length;
-    double usagePercent = (_usedHours / _screenTimeLimit).clamp(0.0, 1.0);
+    double usagePercent = (_usedHours / _screenTimeLimit).clamp(0.0, 1.0).toDouble();
 
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -734,7 +734,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
               '$blockedCount টি',
               'মোট ${_appsList.length}টি অ্যাপ',
               Icons.block,
-              Colors.rose.shade600,
+              Colors.pink.shade600,
             ),
           ],
         ),
@@ -840,6 +840,162 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           ],
         ),
       ],
+    );
+  }
+
+  /// ট্যাব ২: ডেমো অ্যাপ ব্লকার
+  Widget _buildAppsTab() {
+    final blockedCount = _appsList.where((app) => app.isBlocked).length;
+
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: Colors.grey.shade200),
+          ),
+          child: Row(
+            children: [
+              const Icon(Icons.apps, color: Color(0xFF312E81), size: 30),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'অ্যাপ ব্লকার ও কন্ট্রোল',
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '$blockedCount/${_appsList.length}টি অ্যাপ ব্লক করা',
+                      style: TextStyle(fontSize: 13, color: Colors.grey.shade700),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        OutlinedButton.icon(
+          onPressed: _blockAllGames,
+          icon: const Icon(Icons.sports_esports),
+          label: const Text('সব গেম ব্লক করুন'),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: const Color(0xFF312E81),
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          ),
+        ),
+        const SizedBox(height: 12),
+        ..._appsList.map(
+          (app) => Card(
+            elevation: 0,
+            color: Colors.white,
+            margin: const EdgeInsets.only(bottom: 8),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+              side: BorderSide(color: Colors.grey.shade200),
+            ),
+            child: SwitchListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+              secondary: CircleAvatar(
+                backgroundColor: app.bgColor,
+                child: Icon(app.icon, color: app.iconColor),
+              ),
+              title: Text(app.name, style: const TextStyle(fontWeight: FontWeight.bold)),
+              subtitle: Text('${app.category} • ${app.usage}'),
+              value: app.isBlocked,
+              activeThumbColor: Colors.red.shade600,
+              onChanged: (isBlocked) {
+                setState(() => app.isBlocked = isBlocked);
+                _showSnackBar(
+                  isBlocked ? '${app.name} ব্লক করা হয়েছে' : '${app.name} আনব্লক করা হয়েছে',
+                  isBlocked ? Colors.red.shade700 : Colors.green.shade700,
+                );
+              },
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildStatCard(
+    String title,
+    String value,
+    String subtitle,
+    IconData icon,
+    Color color,
+  ) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: Colors.grey.shade200),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            children: [
+              Icon(icon, color: color, size: 20),
+              const Spacer(),
+              Flexible(
+                child: Text(
+                  value,
+                  textAlign: TextAlign.end,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: color, fontSize: 13, fontWeight: FontWeight.bold),
+                ),
+              ),
+            ],
+          ),
+          Text(
+            title,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+          ),
+          Text(
+            subtitle,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 10, color: Colors.grey.shade600),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRemoteActionBtn(
+    String title,
+    IconData icon,
+    Color color,
+    VoidCallback onPressed,
+  ) {
+    return ElevatedButton.icon(
+      onPressed: onPressed,
+      icon: Icon(icon, size: 18),
+      label: Text(
+        title,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+      ),
+      style: ElevatedButton.styleFrom(
+        backgroundColor: color,
+        foregroundColor: Colors.white,
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
     );
   }
 
